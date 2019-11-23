@@ -235,7 +235,7 @@ TEST_CASE("enforce level", "[enforce logging]")
 	REQUIRE(oss.str().empty());
 
 	spdlog::default_logger()->log(spdlog::source_loc{}, spdlog::level::forceable{spdlog::level::info, true}, "should be logged");
-	REQUIRE(oss.str() == "*** should be logged");
+	REQUIRE(oss.str() == "*** should be logged" + std::string(spdlog::details::os::default_eol));
 
 	spdlog::drop_all();
 	spdlog::set_pattern("%v");

@@ -74,29 +74,29 @@ public:
     void swap(spdlog::logger &other) SPDLOG_NOEXCEPT;
 
     template<typename... Args>
-    void log(source_loc loc, level::level_enum lvl, string_view_t fmt, const Args &... args)
-    {
-        auto level_enabled = should_log(lvl);
-        if (!level_enabled && !tracer_)
-        {
-            return;
-        }
-        SPDLOG_TRY
-        {
-            memory_buf_t buf;
-            fmt::format_to(buf, fmt, args...);
-            details::log_msg log_msg(loc, name_, lvl, string_view_t(buf.data(), buf.size()));
-            if (level_enabled)
-            {
-                sink_it_(log_msg);
-            }
-            if (tracer_)
-            {
-                tracer_.push_back(log_msg);
-            }
-        }
-        SPDLOG_LOGGER_CATCH()
+    void log(source_loc loc, level::level_enum lvl, string_view_t fmt, const Args &... args) {
+    	log(loc, level::forceable{lvl, false}, fmt, args...);
     }
+
+	template<typename... Args>
+	void log(source_loc loc, level::forceable lvl, string_view_t fmt, const Args &... args) {
+		auto level_enabled = lvl.forced || should_log(lvl.value);
+		if (!level_enabled && !tracer_) {
+			return;
+		}
+		SPDLOG_TRY {
+			memory_buf_t buf;
+			fmt::format_to(buf, fmt, args...);
+			details::log_msg log_msg(loc, name_, lvl, string_view_t(buf.data(), buf.size()));
+			if (level_enabled) {
+				sink_it_(log_msg);
+			}
+			if (tracer_) {
+				tracer_.push_back(log_msg);
+			}
+		}
+		SPDLOG_LOGGER_CATCH()
+	}
 
     template<typename... Args>
     void log(level::level_enum lvl, string_view_t fmt, const Args &... args)
@@ -148,27 +148,28 @@ public:
 
     // T can be statically converted to string_view
     template<class T, typename std::enable_if<std::is_convertible<const T &, spdlog::string_view_t>::value, T>::type * = nullptr>
-    void log(source_loc loc, level::level_enum lvl, const T &msg)
-    {
-        auto level_enabled = should_log(lvl);
-        if (!level_enabled && !tracer_)
-        {
-            return;
-        }
-        SPDLOG_TRY
-        {
-            details::log_msg log_msg(loc, name_, lvl, msg);
-            if (level_enabled)
-            {
-                sink_it_(log_msg);
-            }
-            if (tracer_)
-            {
-                tracer_.push_back(log_msg);
-            }
-        }
-        SPDLOG_LOGGER_CATCH()
+    void log(source_loc loc, level::level_enum lvl, const T &msg) {
+	    log<T>(loc, level::forceable{lvl, false}, msg);
     }
+
+	// T can be statically converted to string_view
+	template<class T, typename std::enable_if<std::is_convertible<const T &, spdlog::string_view_t>::value, T>::type * = nullptr>
+	void log(source_loc loc, level::forceable lvl, const T &msg) {
+		auto level_enabled = lvl.forced || should_log(lvl.value);
+		if (!level_enabled && !tracer_) {
+			return;
+		}
+		SPDLOG_TRY {
+			details::log_msg log_msg(loc, name_, lvl, msg);
+			if (level_enabled) {
+				sink_it_(log_msg);
+			}
+			if (tracer_) {
+				tracer_.push_back(log_msg);
+			}
+		}
+		SPDLOG_LOGGER_CATCH()
+	}
 
     void log(level::level_enum lvl, string_view_t msg)
     {
@@ -228,7 +229,13 @@ public:
     template<typename... Args>
     void log(source_loc loc, level::level_enum lvl, wstring_view_t fmt, const Args &... args)
     {
-        auto level_enabled = should_log(lvl);
+        log(loc, level::forceable{lvl, false}, fmt, args...);
+    }
+
+    template<typename... Args>
+    void log(source_loc loc, level::forceable lvl, wstring_view_t fmt, const Args &... args)
+    {
+		auto level_enabled = lvl.forced || should_log(lvl.level);
         if (!level_enabled && !tracer_)
         {
             return;

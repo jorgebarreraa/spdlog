@@ -149,6 +149,15 @@ enum level_enum
     off = SPDLOG_LEVEL_OFF,
 };
 
+struct forceable {
+	level_enum value{level_enum::off};
+	bool forced{false};
+
+	forceable() = default;
+	explicit forceable(level_enum level) : value{level} {}
+	explicit forceable(level_enum level, bool forced) : value{level}, forced{forced} {}
+};
+
 #if !defined(SPDLOG_LEVEL_NAMES)
 #define SPDLOG_LEVEL_NAMES                                                                                                                 \
     {                                                                                                                                      \

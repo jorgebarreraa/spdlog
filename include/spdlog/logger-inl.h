@@ -171,7 +171,7 @@ SPDLOG_INLINE void logger::sink_it_(const details::log_msg &msg)
 {
     for (auto &sink : sinks_)
     {
-        if (sink->should_log(msg.level))
+        if (msg.level.forced || sink->should_log(msg.level.value))
         {
             SPDLOG_TRY
             {
@@ -204,16 +204,16 @@ SPDLOG_INLINE void logger::dump_backtrace_()
     using details::log_msg;
     if (tracer_)
     {
-        sink_it_(log_msg{name(), level::info, "****************** Backtrace Start ******************"});
+        sink_it_(log_msg{name(), level::forceable{level::info, false}, "****************** Backtrace Start ******************"});
         tracer_.foreach_pop([this](const log_msg &msg) { this->sink_it_(msg); });
-        sink_it_(log_msg{name(), level::info, "****************** Backtrace End ********************"});
+        sink_it_(log_msg{name(), level::forceable{level::info, false}, "****************** Backtrace End ********************"});
     }
 }
 
 SPDLOG_INLINE bool logger::should_flush_(const details::log_msg &msg)
 {
     auto flush_level = flush_level_.load(std::memory_order_relaxed);
-    return (msg.level >= flush_level) && (msg.level != level::off);
+    return (msg.level.value >= flush_level) && (msg.level.value != level::off);
 }
 
 SPDLOG_INLINE void logger::err_handler_(const std::string &msg)

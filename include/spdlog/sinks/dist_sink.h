@@ -55,7 +55,7 @@ protected:
     {
         for (auto &sink : sinks_)
         {
-            if (sink->should_log(msg.level))
+            if (msg.level.forced || sink->should_log(msg.level.value))
             {
                 sink->log(msg);
             }

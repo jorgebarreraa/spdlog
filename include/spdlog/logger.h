@@ -104,6 +104,12 @@ public:
         log(source_loc{}, lvl, fmt, args...);
     }
 
+	template<typename... Args>
+	void log(level::forceable lvl, string_view_t fmt, const Args &... args)
+	{
+		log(source_loc{}, lvl, fmt, args...);
+	}
+
     template<typename... Args>
     void trace(string_view_t fmt, const Args &... args)
     {
@@ -146,6 +152,12 @@ public:
         log(source_loc{}, lvl, msg);
     }
 
+	template<typename T>
+	void log(level::forceable lvl, const T &msg)
+	{
+		log(source_loc{}, lvl, msg);
+	}
+
     // T can be statically converted to string_view
     template<class T, typename std::enable_if<std::is_convertible<const T &, spdlog::string_view_t>::value, T>::type * = nullptr>
     void log(source_loc loc, level::level_enum lvl, const T &msg) {
@@ -175,6 +187,11 @@ public:
     {
         log(source_loc{}, lvl, msg);
     }
+
+	void log(level::forceable lvl, string_view_t msg)
+	{
+		log(source_loc{}, lvl, msg);
+	}
 
     // T cannot be statically converted to string_view or wstring_view
     template<class T, typename std::enable_if<!std::is_convertible<const T &, spdlog::string_view_t>::value &&
@@ -264,6 +281,12 @@ public:
 
     template<typename... Args>
     void log(level::level_enum lvl, wstring_view_t fmt, const Args &... args)
+    {
+        log(source_loc{}, lvl, fmt, args...);
+    }
+
+    template<typename... Args>
+    void log(level::forceable lvl, wstring_view_t fmt, const Args &... args)
     {
         log(source_loc{}, lvl, fmt, args...);
     }
